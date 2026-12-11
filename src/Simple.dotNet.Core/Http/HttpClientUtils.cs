@@ -195,10 +195,10 @@ namespace Simple.Core.Http
             }
         }
 
-        public static async Task<HttpResponseMessage> GetAsync(string url, Dictionary<string, string> headers, ProxySetting setting)
+        public static async Task<HttpResponseMessage> GetAsync(string url, Dictionary<string, string> headers, ProxySetting proxy)
         {
-            HttpClientHandler handler = CreateHttpClientHandler(setting);
-            using (CancellationTokenSource cts = new CancellationTokenSource(setting.Delay))
+            HttpClientHandler handler = CreateHttpClientHandler(proxy);
+            using (CancellationTokenSource cts = new CancellationTokenSource(proxy.Delay))
             {
                 using (HttpClient client = new HttpClient(handler))
                 {
