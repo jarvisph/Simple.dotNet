@@ -9,12 +9,24 @@ using System.Net.Http;
 using System.Net.Http.Headers;
 using System.Text;
 using System.Threading;
-using static Dapper.SqlMapper;
+using System.Threading.Tasks;
 
 namespace Simple.Core.Http
 {
     public static class HttpClientUtils
     {
+        public static async Task<string> ReadWithCorrectEncoding(HttpResponseMessage response)
+        {
+            // 1. 先拿原始字节（此时已经解压完成）
+            byte[] bytes = await response.Content.ReadAsByteArrayAsync();
+            // 2. 获取正确的字符编码
+            string charset = response.Content.Headers.ContentType?.CharSet;
+            Encoding encoding = string.IsNullOrEmpty(charset)
+                ? Encoding.UTF8
+                : Encoding.GetEncoding(charset);
+
+            return encoding.GetString(bytes);
+        }
         private static Dictionary<string, string> ConvertHeaders(HttpResponseHeaders headers)
         {
             var result = new Dictionary<string, string>();
